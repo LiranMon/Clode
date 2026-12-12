@@ -11,7 +11,7 @@ cat <<'HEAD'
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="פאזלים">
+<meta name="apple-mobile-web-app-title" content="המשחקים">
 <meta name="theme-color" content="#8fd3fb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -22,6 +22,12 @@ HEAD
 cat game.html
 cat <<'TAIL'
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>
+/* Auto-update: when opened from a fixed-version link, jump to the newest version of the branch. */
+(function(){var m=location.pathname.match(/^\/LiranMon\/Clode\/([0-9a-f]{40})\//);if(!m||!navigator.onLine)return;
+fetch('https://api.github.com/repos/LiranMon/Clode/commits/claude/adoring-cori-rek67n',{cache:'no-store'}).then(function(r){return r.ok?r.json():null})
+.then(function(j){if(j&&/^[0-9a-f]{40}$/.test(j.sha)&&j.sha!==m[1])location.replace(location.href.replace(m[1],j.sha))}).catch(function(){});})();
+</script>
 </body>
 </html>
 TAIL

@@ -1,10 +1,10 @@
 {
-  "name": "פאזלים של גיבורים",
-  "short_name": "פאזלים",
+  "name": "המשחקים של בארי",
+  "short_name": "המשחקים",
   "lang": "he",
   "dir": "rtl",
   "start_url": "./",
-  "scope": "./",
+  "scope": "../../",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#bfe8ff",
