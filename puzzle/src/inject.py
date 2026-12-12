@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Inject src/*.js, src/games.css and src/games.html into game.html between @@ markers."""
+import os,re
+D=os.path.dirname(os.path.abspath(__file__));G=os.path.join(D,'..','game.html')
+JS=['engine.js','burger.js','carwash.js','fire.js','spot.js']
+s=open(G).read()
+def put(tag,content,o,c):
+    global s
+    a=s.index(o.format(tag+'-begin'))+len(o.format(tag+'-begin'));b=s.index(o.format(tag+'-end'))
+    s=s[:a]+'\n'+content+'\n'+s[b:]
+js='\n'.join(open(os.path.join(D,f)).read() for f in JS if os.path.exists(os.path.join(D,f)))
+put('js',js,'/*@@{}@@*/','')
+put('css',open(os.path.join(D,'games.css')).read(),'/*@@{}@@*/','')
+put('html',open(os.path.join(D,'games.html')).read(),'<!--@@{}@@-->','')
+open(G,'w').write(s);print('injected',len(js))
