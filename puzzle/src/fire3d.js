@@ -127,17 +127,17 @@ const FR3=(()=>{
     // truck
     const tr=truck();W.truck=tr;tr.position.set(.3,0,5.3);sc.add(tr);
     // first-person nozzle
-    cam=new T.PerspectiveCamera(50,1.6,.1,200);sc.add(cam);{const n=new T.Group();const brass=M({color:'#c9a04a',metalness:1,roughness:.28}),blk=M({color:'#121212',roughness:.5}),hose=M({color:'#d8c79a',roughness:.85});
+    cam=new T.PerspectiveCamera(50,1.6,.1,200);sc.add(cam);{const n=new T.Group();const brass=M({color:'#b8913f',metalness:.6,roughness:.35,envMapIntensity:.6}),blk=M({color:'#121212',roughness:.5}),hose=M({color:'#d8c79a',roughness:.85});
       const body=new T.Mesh(new T.CylinderGeometry(.05,.07,.38,24),brass);body.rotation.x=Math.PI/2;n.add(body);const tip=new T.Mesh(new T.CylinderGeometry(.035,.05,.14,24),blk);tip.rotation.x=Math.PI/2;tip.position.z=-.25;n.add(tip);
       const bale=new T.Mesh(new T.TorusGeometry(.09,.012,8,24,Math.PI),blk);bale.position.set(0,.06,-.02);bale.rotation.y=Math.PI/2;n.add(bale);const grip=new T.Mesh(new T.CylinderGeometry(.03,.034,.18,16),blk);grip.position.set(0,-.1,.06);grip.rotation.x=.3;n.add(grip);
       const curve=new T.CatmullRomCurve3([new T.Vector3(0,0,.18),new T.Vector3(0,-.05,.45),new T.Vector3(-.05,-.4,.7),new T.Vector3(-.15,-1.2,.8)]);const hs=new T.Mesh(new T.TubeGeometry(curve,24,.055,12),hose);n.add(hs);
-      n.position.set(.42,-.36,-1.0);cam.add(n);W.noz=n;W.tipLocal=new T.Vector3(0,0,-.33)}
+      n.position.set(.46,-.38,-1.15);n.scale.setScalar(.85);cam.add(n);W.noz=n;W.tipLocal=new T.Vector3(0,0,-.33)}
     // particles
     W.flame=PS(1400,c.blob,true);W.ember=PS(300,c.blob,true);W.smoke=PS(500,c.puff,false);W.water=PS(1800,c.blob,false);W.steam=PS(400,c.puff,false);[W.smoke,W.steam,W.water,W.flame,W.ember].forEach(p=>sc.add(p.o));
     // camera framing: fit the truck and the whole building
     const left=-7.2,right=BX0+Wb+1.4,top=Hb+(L.roof?3:1.4);W.frame={left,right,top}}
   function setCam(aspect){const f=W.frame;cam.aspect=aspect;cam.fov=46;const vf=cam.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*aspect);const cx=(f.left+f.right)/2,cyy=f.top*.5;
-    const d=Math.max((f.right-f.left)/2/Math.tan(hf/2),(f.top+1.5)/2/Math.tan(vf/2))*1.02;cam.position.set(cx-1.2,1.9,d);cam.lookAt(cx-.4,cyy,0);cam.updateProjectionMatrix();W.uScale=0}
+    const d=Math.max((f.right-f.left)/2/Math.tan(hf/2),(f.top+1.5)/2/Math.tan(vf/2))*1.2;cam.position.set(cx-.6,1.9,d);cam.lookAt(cx,cyy,0);cam.updateProjectionMatrix();W.uScale=0}
   function render(w,h,exp=1){const R=B3D.R();R.setSize(w,h,false);R.setClearColor('#05070c',1);R.toneMappingExposure=exp;setCam(w/h);const s=h/(2*Math.tan(cam.fov*Math.PI/360));[W.flame,W.ember,W.smoke,W.water,W.steam].forEach(p=>p.o.material.uniforms.uScale.value=s);R.render(sc,cam);return R.domElement}
   return{C:common,loadTex,ready:()=>texReady,build,render,W:()=>W,cam:()=>cam,scene:()=>sc,ray,T,WW,WH,FLV,setCam}
 })();
