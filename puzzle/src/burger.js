@@ -93,8 +93,8 @@ function cupDraw(x,cx,y,s,d,fill=1,lid=true){x.save();x.translate(cx,y);x.scale(
   x.restore()}
 /* ---- layout ---- */
 const BR={grill:[30,488,400,272],plate:[740,738],trash:[1050,500,90,112],bell:[1095,712],fry:[1160,488,200,272],drink:[1375,470,215,290],counterY:430};
-const TRAY=['rawPatty','bun','top','cheese','lettuce','tomato','onion','pickle','bacon','egg','ketchup','mustard','mayo','avocado'];
-function cellRect(i){const w=216,h=104,g=8,X=20+(i%7)*(w+g),Y=774+Math.floor(i/7)*(h+g);return[X,Y,w,h]}
+const TRAY=['rawPatty','bun','top','lettuce','tomato','onion','pickle','egg','ketchup','mustard','mayo','avocado'];
+function cellRect(i){const w=252,h=104,g=8,X=20+(i%6)*(w+g),Y=774+Math.floor(i/6)*(h+g);return[X,Y,w,h]}
 const SPOTS=[[132,566],[328,566],[132,686],[328,686]];
 const QPOS=[{x:1040,s:1},{x:850,s:.9},{x:680,s:.82},{x:530,s:.76}];
 function streetView(x,X,Y,W,H){x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.fillStyle=lg(x,0,Y,0,Y+H,[[0,'#9fd0f5'],[.6,'#d9eefc'],[1,'#c8d6df']]);x.fillRect(X,Y,W,H);
@@ -154,10 +154,10 @@ function burgerFront(x){const V=P?P.V:{x:-200,y:-100,w:2000,h:1200};
     const spr=sprite('tray-'+k,w,h,xx=>trayArt(xx,k,w,h));x.drawImage(spr,X,Y,w,h);x.restore();rrPath(x,X,Y,w,h,10);x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=2;x.stroke()});
 }
 /* ---- game ---- */
-const BLV=[{n:3,pool:['cheese'],tops:[0,1],hint:'always',fries:0,drink:0,dbl:0},{n:4,pool:['cheese','lettuce','tomato'],tops:[1,2],hint:'always',fries:0,drink:0,dbl:0},
-  {n:4,pool:['cheese','lettuce','tomato','onion','pickle','ketchup','mustard'],tops:[2,3],hint:'idle',fries:.6,drink:0,dbl:0},
-  {n:5,pool:['cheese','lettuce','tomato','onion','pickle','ketchup','mustard','bacon','egg','mayo'],tops:[3,4],hint:'idle',fries:.6,drink:.7,dbl:.3},
-  {n:6,pool:['cheese','lettuce','tomato','onion','pickle','ketchup','mustard','bacon','egg','mayo','avocado'],tops:[4,6],hint:'idle',fries:.7,drink:.8,dbl:.4}];
+const BLV=[{n:3,pool:['tomato'],tops:[0,1],hint:'always',fries:0,drink:0,dbl:0},{n:4,pool:['lettuce','tomato'],tops:[1,2],hint:'always',fries:0,drink:0,dbl:0},
+  {n:4,pool:['lettuce','tomato','onion','pickle','ketchup','mustard'],tops:[2,3],hint:'idle',fries:.6,drink:0,dbl:0},
+  {n:5,pool:['lettuce','tomato','onion','pickle','ketchup','mustard','egg','mayo'],tops:[3,4],hint:'idle',fries:.6,drink:.7,dbl:.3},
+  {n:6,pool:['lettuce','tomato','onion','pickle','ketchup','mustard','egg','mayo','avocado'],tops:[4,6],hint:'idle',fries:.7,drink:.8,dbl:.4}];
 function burgerOrder(lv,seed){const L=BLV[lv],r=rng(seed);const nt=L.tops[0]+Math.floor(r()*(L.tops[1]-L.tops[0]+1));const pool=L.pool.slice();const tops=[];
   for(let i=0;i<nt&&pool.length;i++)tops.push(pool.splice(Math.floor(r()*pool.length),1)[0]);
   let mid=['patty'],rest=tops;if(r()<L.dbl){if(tops.includes('cheese')){mid=['patty','cheese','patty'];rest=tops.filter(t=>t!=='cheese')}else mid=['patty','patty']}const all=shuffle(rest.slice());
@@ -165,7 +165,7 @@ function burgerOrder(lv,seed){const L=BLV[lv],r=rng(seed);const nt=L.tops[0]+Mat
 GAMES.burger={name:'מסעדת ההמבורגרים',sub:'מכינים לכל לקוח בדיוק את מה שכתוב בהזמנה',edge:'#e67e22',W:1600,H:1000,
   levels:['המבורגר ראשון','תוספות','רטבים וצ׳יפס','כפול עם שתייה','שעת עומס'],
   cover(x,lv){x.save();x.translate(-130,-150);x.scale(.62,.62);burgerStatic(x);const p=makePerson(lv<0?7:lv*11+3);x.save();x.translate(1040,470);drawPersonAny(x,p,1);x.restore();burgerFront(x);
-    drawStack(x,lv<0?['bun','patty','cheese','bacon','lettuce','tomato','top']:burgerOrder(Math.max(0,lv),lv*5+1).burger,740,738,380);x.restore()},
+    drawStack(x,lv<0?['bun','patty','lettuce','tomato','onion','top']:burgerOrder(Math.max(0,lv),lv*5+1).burger,740,738,380);x.restore()},
   start(S,lv){Object.assign(S,{lv,L:BLV[lv],served:0,N:BLV[lv].n,spawned:0,cust:[],stack:[],dys:[],grill:SPOTS.map(()=>null),fry:{st:'idle',t:0},cup:null,fly:[],coins:store.get('hero-coins',0),msg:null,shake:{},smoke:[],seed:Math.floor(Math.random()*1e6),endT:0,idle:0,wrong:0});
     for(let i=0;i<Math.min(3,S.N);i++)this.spawn(S,i*1.2);this.prog(S)},
   prog(S){$('#playProg').textContent=`· לקוח ${Math.min(S.served+1,S.N)} מתוך ${S.N}`},

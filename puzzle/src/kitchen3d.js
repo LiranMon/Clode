@@ -8,8 +8,8 @@ const K3=(()=>{
   const box=(w,h,d,m,x,y,z,par)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(par||sc).add(o);return o};
   function canvasTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
   const TOPY=.9;
-  const PANS=['rawPatty','bun','top','cheese','lettuce','tomato','onion','pickle','bacon','egg','ketchup','mustard','mayo','avocado'];
-  const panPos=i=>[-.54+(i%7)*.18,TOPY,.23+Math.floor(i/7)*.15];
+  const PANS=['rawPatty','bun','top','lettuce','tomato','onion','pickle','egg','ketchup','mustard','mayo','avocado'];
+  const panPos=i=>[-.525+(i%6)*.21,TOPY,.23+Math.floor(i/6)*.15];
   const GRILL=[[-.7,-.48],[-.5,-.48],[-.7,-.26],[-.5,-.26]],BOARD=[0,-.3],BELL=[.24,-.04],TRASH=[-.27,-.05],FRY=[.41,-.47],DRINK=[.72,-.6],TRAY=[.6,-.12];
   function food(k,seed=3,state){const g=B3D.B[k==='rawPatty'?'patty':k](seed,k==='rawPatty'?'raw':state);g.scale.setScalar(F);g.traverse(o=>{if(o.isMesh||o.isInstancedMesh){o.castShadow=true;o.receiveShadow=true}});return g}
   function bottle(col){const m=B3D.mats();const g=new T.Group();const body=new T.Mesh(B3D.lathe([[0,0],[.028,0],[.03,.005],[.03,.12],[.026,.14],[.012,.15],[.006,.18],[.002,.19],[0,.19]],32),new T.MeshPhysicalMaterial({color:col,roughness:.25,clearcoat:.8}));g.add(body);
@@ -26,7 +26,7 @@ const K3=(()=>{
     // cold rail: recessed pans
     box(1.32,.012,.33,new T.MeshStandardMaterial({color:'#3a3f44',metalness:.6,roughness:.5}),0,TOPY+.001,.305);
     W.pans=[];PANS.forEach((k,i)=>{const[x,y,z]=panPos(i);const g=new T.Group();g.position.set(x,y,z);sc.add(g);g.userData.hit='pan:'+k;
-      box(.172,.012,.14,steelS,0,.004,0,g);const inner=box(.152,.01,.118,new T.MeshStandardMaterial({color:'#7d8388',metalness:.8,roughness:.5}),0,.006,0,g);
+      box(.2,.012,.14,steelS,0,.004,0,g);const inner=box(.18,.01,.118,new T.MeshStandardMaterial({color:'#7d8388',metalness:.8,roughness:.5}),0,.006,0,g);
       // contents
       const S=['ketchup','mustard','mayo'].includes(k);if(S){const b=bottle(k==='ketchup'?'#b3140c':k==='mustard'?'#e8b10f':'#f6f1e2');b.rotation.z=Math.PI/2;b.scale.setScalar(.72);b.position.set(.068,.035,-.028);g.add(b);const b2=bottle(k==='ketchup'?'#b3140c':k==='mustard'?'#e8b10f':'#f6f1e2');b2.rotation.z=Math.PI/2;b2.scale.setScalar(.72);b2.position.set(.068,.035,.03);g.add(b2)}
       else{const n=k==='top'||k==='bun'||k==='rawPatty'?2:2;for(let j=0;j<n;j++){const f=food(k,j+2);f.position.set((j-(n-1)/2)*.072,.012+j*.004,(j%2?.01:-.01));f.rotation.y=j*1.3;f.scale.multiplyScalar(k==='lettuce'||k==='cheese'?.6:.56);g.add(f)}}
@@ -76,7 +76,7 @@ if(K3&&B3D.init()){
     for(const h of hits){let o=h.object;while(o){if(o.userData&&o.userData.hit)return{k:o.userData.hit,o,p:h.point};o=o.parent}}return null}
   const LH=k=>B3D.H[k]*(k==='cheese'||k==='ketchup'||k==='mustard'||k==='mayo'?.6:1)*K3.F;
   GAMES.burger={name:'מסעדת ההמבורגרים',sub:'מכינים כל הזמנה בדיוק כמו בפתק',edge:'#e67e22',W:1600,H:1000,levels:['המבורגר ראשון','תוספות','רטבים וצ׳יפס','כפול עם שתייה','שעת עומס'],
-    cover(x,lv){x.fillStyle='#1d2328';x.fillRect(0,0,640,480);const o=lv<0?{burger:['bun','patty','cheese','bacon','lettuce','tomato','top']}:burgerOrder(Math.max(0,lv),lv*5+1);const r=B3D.img(o.burger,420,{el:.32});if(r){x.save();x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(320,410,190,26,0,0,7);x.fill();x.drawImage(r.c,320-r.ax*.8,410-r.ay*.8,r.c.width*.8,r.c.height*.8);x.restore()}},
+    cover(x,lv){x.fillStyle='#1d2328';x.fillRect(0,0,640,480);const o=lv<0?{burger:['bun','patty','lettuce','tomato','onion','top']}:burgerOrder(Math.max(0,lv),lv*5+1);const r=B3D.img(o.burger,420,{el:.32});if(r){x.save();x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(320,410,190,26,0,0,7);x.fill();x.drawImage(r.c,320-r.ax*.8,410-r.ay*.8,r.c.width*.8,r.c.height*.8);x.restore()}},
     start(S,lv){K3.loadTex();Object.assign(S,{lv,L:BLV[lv],N:BLV[lv].n,served:0,orders:[],made:0,stack:[],objs:[],tw:[],grill:[null,null,null,null],fry:{st:'idle',t:0},cup:null,tray:{burger:null,fries:false,drink:-1,objs:[]},
       coins:store.get('hero-coins',0),msg:null,smoke:[],seed:Math.floor(Math.random()*1e6),idle:0,nextT:.6,endT:0});this.reset(S)},
     reset(S){const W=K3.W();W.tray.clear&&0;[...S.objs].forEach(o=>o.parent&&o.parent.remove(o));},
