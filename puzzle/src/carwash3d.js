@@ -28,7 +28,7 @@ const CW3=(()=>{
       else{if(m.transmission)m.transmission=0;m.envMapIntensity=1.25}
       if(/^Paint/.test(n)){W.paint.push(o.material);o.material.clearcoat=1;o.material.clearcoatRoughness=.05;o.material.metalness=.45;o.material.roughness=.38;o.material.envMapIntensity=.9;o.material.metalnessMap=null;o.material.roughnessMap=null}
       dirty(o.material);
-      if(/Tire|Rim|Disc/.test(n)){W.wheelMeshes.push(o);if(/Rim|Disc/.test(n))W.rimMeshes.push(o)}else W.bodyMeshes.push(o)});
+      const wb=new T.Box3().setFromObject(o),wc=wb.getCenter(new T.Vector3());if(/Tire|Rim|Disc/.test(n)&&wc.y<.55&&wb.max.y-wb.min.y<.9){W.wheelMeshes.push(o);if(/Rim|Disc/.test(n))W.rimMeshes.push(o)}else W.bodyMeshes.push(o)});
     // group wheel parts into four spinning hubs
     const hubs={};W.wheelMeshes.forEach(o=>{const bb=new T.Box3().setFromObject(o),c=bb.getCenter(new T.Vector3());const k=(c.x>0?'f':'r')+(c.z>0?'n':'b');(hubs[k]=hubs[k]||[]).push([o,bb])});
     W.hubs=[];Object.values(hubs).forEach(list=>{const bb=new T.Box3();list.forEach(([o,b])=>bb.union(b));const c=bb.getCenter(new T.Vector3());const p=new T.Group();p.position.copy(c);g.add(p);W.hubs.push(p);W.wheelR=(bb.max.y-bb.min.y)/2;
@@ -94,10 +94,10 @@ const CW3=(()=>{
   let rw=1,rh=1;
   function render(w,h,o={}){const R=B3D.R();R.setSize(w,h,false);rw=w;rh=h;U.uDirtRes.value.set(w,h);R.setClearColor('#0e1114',1);R.toneMappingExposure=o.exp||.95;setCam(w/h);R.render(sc,cam);return R.domElement}
   /* silhouette of the car (or only its rims) at mask resolution */
-  function silhouette(w,h,only){const R=B3D.R();const vis=[];sc.traverse(o=>{if(o.isMesh||o.isPoints||o.isInstancedMesh){vis.push([o,o.visible]);let c=false,p=o;while(p){if(p===car){c=true;break}p=p.parent}o.visible=c&&(!only||only.includes(o))}});
-    const bg=sc.background;sc.background=new T.Color('#000');sc.overrideMaterial=new T.MeshBasicMaterial({color:'#fff'});const sh=R.shadowMap.enabled;R.shadowMap.enabled=false;const tm=R.toneMapping;R.toneMapping=T.NoToneMapping;
+  function silhouette(w,h,only){const R=B3D.R();const vis=[];sc.traverse(o=>{if(o.isMesh||o.isPoints||o.isInstancedMesh){vis.push([o,o.visible]);let c=false,p=o;while(p){if(p===car){c=true;break}p=p.parent}o.visible=c}});const swap=[];const wm=new T.MeshBasicMaterial({color:'#fff'}),bm=new T.MeshBasicMaterial({color:'#000'});car.traverse(o=>{if(o.isMesh){swap.push([o,o.material]);o.material=only&&!only.includes(o)?bm:wm}});
+    const bg=sc.background;sc.background=new T.Color('#000');const sh=R.shadowMap.enabled;R.shadowMap.enabled=false;const tm=R.toneMapping;R.toneMapping=T.NoToneMapping;
     R.setSize(w,h,false);setCam(w/h);R.setClearColor('#000',1);R.render(sc,cam);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(R.domElement,0,0,w,h);
-    sc.overrideMaterial=null;sc.background=bg;R.shadowMap.enabled=sh;R.toneMapping=tm;vis.forEach(([o,v])=>o.visible=v);
+    swap.forEach(([o,m])=>o.material=m);sc.background=bg;R.shadowMap.enabled=sh;R.toneMapping=tm;vis.forEach(([o,v])=>o.visible=v);
     const id=x.getImageData(0,0,w,h),d=id.data;let x0=w,y0=h,x1=0,y1=0;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,a=d[k];d[k+3]=a>40?255:0;d[k]=d[k+1]=d[k+2]=255;if(a>40){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}x.putImageData(id,0,0);c.bb=[x0,y0,x1,y1];return c}
   return{loadTex,loadCar,ready:()=>texReady&&!!car,build,render,silhouette,W:()=>W,cam:()=>cam,scene:()=>sc,car:()=>car,U,T,ray,setCam,rs:()=>[rw,rh],canvasTex}
 })();
@@ -111,21 +111,21 @@ if(CW3&&B3D.init()){
     if(h){const nm=h.face?h.face.normal.clone().transformDirection(h.object.matrixWorld):new T.Vector3(0,0,1);if(nm.dot(CW3.ray.ray.direction)>0)nm.negate();return{p:h.point,n:nm}}
     const pl=new T.Plane(new T.Vector3(0,0,1),-1.2),p=new T.Vector3();CW3.ray.ray.intersectPlane(pl,p);return{p:p||new T.Vector3(0,.6,1.2),n:new T.Vector3(0,0,1),miss:true}}
   GAMES.carwash={name:'שטיפת מכוניות',sub:'שוטפים, מסבנים ומייבשים עד שהרכב מבריק',edge:'#2e86de',W:1600,H:1000,levels:PAINT.map(p=>p[1]),
-    cover(x,lv){if(!coverImg){CW3.loadTex();CW3.loadCar().then(ok=>{if(!ok||coverImg)return;CW3.loadTex().then(()=>{try{CW3.build();CW3.W().paint.forEach(m=>m.color.set(PAINT[0][0]));const g=CW3.render(640,480);coverImg=mkC(640,480);coverImg.getContext('2d').drawImage(g,0,0)}catch(e){console.error(e)}})})}
-      if(coverImg){x.drawImage(coverImg,0,0,640,480)}else{x.fillStyle='#14181c';x.fillRect(0,0,640,480);textOut(x,'🚗',320,240,120)}},
+    cover(x,lv){if(!coverImg){CW3.loadTex();CW3.loadCar().then(ok=>{if(!ok||coverImg)return;CW3.loadTex().then(()=>{try{CW3.build();coverImg=PAINT.map(p=>{CW3.W().paint.forEach(m=>m.color.set(p[0]));const g=CW3.render(640,480);const c=mkC(640,480);c.getContext('2d').drawImage(g,0,0);return c})}catch(e){console.error(e)}})})}
+      if(coverImg){x.drawImage(coverImg[Math.max(0,lv)],0,0,640,480)}else{x.fillStyle='#14181c';x.fillRect(0,0,640,480);textOut(x,'🚗',320,240,120)}},
     start(S,lv){CW3.loadTex();CW3.loadCar();Object.assign(S,{lv,W:WSTEPS.filter(w=>w.k!=='rims'||lv>=2),step:-1,phase:'load',t:0,carX:-11,parts:[],prog:0,hintT:0,base:null,toolP:null})},
     setup(S){CW3.build();const W=CW3.W();W.paint.forEach(m=>m.color.set(PAINT[S.lv][0]));W.car.position.set(0,0,0);W.car.updateMatrixWorld(true);
       const V=P.V;S.MW=420;S.MH=Math.round(420*V.h/V.w);S.mask=CW3.silhouette(S.MW,S.MH);S.rmask=CW3.silhouette(S.MW,S.MH,W.rimMeshes);
       const [x0,y0,x1,y1]=S.mask.bb;S.bb=S.mask.bb;const bw=x1-x0,bh=y1-y0;S.L={mud:mkC(S.MW,S.MH),rims:mkC(S.MW,S.MH),soap:mkC(S.MW,S.MH),drops:mkC(S.MW,S.MH)};
-      {const x=S.L.mud.getContext('2d');const r=rng(S.lv*31+7);const n=60+S.lv*18;
-        for(let i=0;i<n;i++){const low=Math.pow(r(),.55);const mx=x0+r()*bw,my=y1-low*bh*.85,mr=(6+r()*16)*(1.2-low*.5);x.beginPath();for(let k=0;k<16;k++){const a=k/16*TAU,rr=mr*(.6+r()*.5);x.lineTo(mx+Math.cos(a)*rr*1.3,my+Math.sin(a)*rr)}x.closePath();
+      {const x=S.L.mud.getContext('2d');const r=rng(S.lv*31+7);const n=26+S.lv*8;
+        for(let i=0;i<n;i++){const low=Math.pow(r(),1.6);const mx=x0+r()*bw,my=y1-low*bh*.8,mr=(12+r()*22)*(1.1-low*.5);x.beginPath();for(let k=0;k<16;k++){const a=k/16*TAU,rr=mr*(.6+r()*.5);x.lineTo(mx+Math.cos(a)*rr*1.3,my+Math.sin(a)*rr)}x.closePath();
           const c1=`rgba(${105+r()*35|0},${76+r()*22|0},${48+r()*14|0},.92)`;x.fillStyle=rg(x,mx,my,mr*.1,mr*1.3,[[0,c1],[.7,'rgba(128,98,66,.7)'],[1,'rgba(140,110,78,0)']]);x.fill()}
-        for(let i=0;i<30+S.lv*8;i++){const mx=x0+r()*bw,my=y1-r()*bh*.45;x.beginPath();x.moveTo(mx,my);x.quadraticCurveTo(mx+(r()-.5)*30,my-12-r()*20,mx+(r()-.5)*40,my-20-r()*30);x.strokeStyle=`rgba(${100+r()*25|0},74,46,.7)`;x.lineWidth=2+r()*4;x.lineCap='round';x.stroke()}
-        for(let i=0;i<500;i++){const mx=x0+r()*bw,my=y1-Math.pow(r(),.7)*bh;x.fillStyle=`rgba(${85+r()*45|0},${62+r()*25|0},38,${.5+r()*.5})`;x.beginPath();x.arc(mx,my,.8+r()*2.6,0,TAU);x.fill()}
+        for(let i=0;i<30+S.lv*8;i++){const mx=x0+r()*bw,my=y1-r()*bh*.45;const dl=4+r()*12;x.beginPath();x.moveTo(mx,my);x.lineTo(mx+(r()-.5)*2,my+dl);x.strokeStyle=`rgba(${100+r()*25|0},74,46,.55)`;x.lineWidth=1+r()*2;x.lineCap='round';x.stroke()}
+        for(let i=0;i<160;i++){const mx=x0+r()*bw,my=y1-Math.pow(r(),2)*bh*.6;x.fillStyle=`rgba(${85+r()*45|0},${62+r()*25|0},38,${.5+r()*.5})`;x.beginPath();x.arc(mx,my,.8+r()*2.6,0,TAU);x.fill()}
         // dusty film over everything
-        x.globalCompositeOperation='destination-over';const G=x.createLinearGradient(0,y0,0,y1);G.addColorStop(0,'rgba(150,128,100,.3)');G.addColorStop(.55,'rgba(130,102,72,.55)');G.addColorStop(1,'rgba(98,72,46,.92)');x.fillStyle=G;x.fillRect(0,0,S.MW,S.MH);x.globalCompositeOperation='destination-in';x.drawImage(S.mask,0,0)}
+        x.globalCompositeOperation='destination-over';const G=x.createLinearGradient(0,y0,0,y1);G.addColorStop(0,'rgba(150,130,104,.16)');G.addColorStop(.5,'rgba(138,110,80,.34)');G.addColorStop(.8,'rgba(112,84,56,.7)');G.addColorStop(1,'rgba(92,68,44,.9)');x.fillStyle=G;x.fillRect(0,0,S.MW,S.MH);x.globalCompositeOperation='destination-in';x.drawImage(S.mask,0,0)}
       {const x=S.L.rims.getContext('2d');const r=rng(S.lv*5+1);x.fillStyle='rgba(52,40,30,.9)';x.fillRect(0,0,S.MW,S.MH);for(let i=0;i<900;i++){x.fillStyle=`rgba(${40+r()*40|0},${30+r()*20|0},20,${.6+r()*.4})`;x.beginPath();x.arc(r()*S.MW,r()*S.MH,.6+r()*2,0,TAU);x.fill()}
-        x.globalCompositeOperation='destination-in';x.drawImage(S.rmask,0,0);if(S.lv<2)x.clearRect(0,0,S.MW,S.MH)}
+        x.globalCompositeOperation='destination-in';x.drawImage(S.rmask,0,0);{const cm=mkC(S.MW,S.MH),q=cm.getContext('2d');const cam=CW3.cam();W.hubs.forEach(h=>{const p=new T.Vector3();h.getWorldPosition(p);const a=p.clone().project(cam),b=p.clone().add(new T.Vector3(0,W.wheelR*.75,0)).project(cam);const cx=(a.x+1)/2*S.MW,cy=(1-a.y)/2*S.MH,rr=Math.abs(b.y-a.y)/2*S.MH;q.beginPath();q.arc(cx,cy,rr,0,TAU);q.fill()});x.drawImage(cm,0,0)}if(S.lv<2)x.clearRect(0,0,S.MW,S.MH)}
       S.tex={mud:ctex(S.L.mud),rims:ctex(S.L.rims),soap:ctex(S.L.soap)};CW3.U.uMud.value=S.tex.mud;CW3.U.uRim.value=S.tex.rims;CW3.U.uSoap.value=S.tex.soap;
       this.full=this.count(S,S.mask);const v=new T.Vector3(0,.6,0).project(CW3.cam());S.c0=[v.x,v.y];W.car.position.x=S.carX;S.phase='in';S.t=0;
       if(S.lv<2)S.L.rims.getContext('2d').clearRect(0,0,S.MW,S.MH)},
@@ -145,7 +145,7 @@ if(CW3&&B3D.init()){
     up(S){S.press=false;noiseStop()},
     nextStep(S){S.step++;S.prog=0;if(S.step>=S.W.length){S.phase='shine';S.t=0;noiseStop();S.press=false;praise('win');say('וואו! מבריק!');return}
       const st=S.W[S.step];if(st.k==='dry'){const x=S.L.drops.getContext('2d');const r=rng(5);const[x0,y0,x1,y1]=S.bb;
-        for(let i=0;i<700;i++){const dx=x0+r()*(x1-x0),dy=y0+r()*(y1-y0),dr=.8+r()*2.4;Ep(x,dx,dy,dr*.85,dr,0,rg(x,dx-dr*.3,dy-dr*.35,.2,dr,[[0,'rgba(255,255,255,.95)'],[.35,'rgba(200,225,250,.45)'],[1,'rgba(40,60,80,.35)']]))}
+        for(let i=0;i<900;i++){const dx=x0+r()*(x1-x0),dy=y0+r()*(y1-y0),dr=.5+r()*1.6;Ep(x,dx,dy,dr*.85,dr,0,rg(x,dx-dr*.3,dy-dr*.35,.1,dr,[[0,'rgba(255,255,255,.9)'],[.3,'rgba(225,238,250,.35)'],[.85,'rgba(200,220,240,.08)'],[1,'rgba(20,30,40,.18)']]))}
         x.globalCompositeOperation='destination-in';x.drawImage(S.mask,0,0);x.globalCompositeOperation='source-over'}
       if(S.step>0)sfx.snap();say(st.n)},
     frame(x,S,dt,t){S.t+=dt;const V=P.V;

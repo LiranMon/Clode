@@ -113,7 +113,7 @@ const FR3=(()=>{
       const lit=Math.random()<.4;const rm=new T.MeshBasicMaterial({map:lit?c.roomLit:c.roomDark,color:lit?'#ffffff':'#8a90a0'});const room=new T.Mesh(new T.PlaneGeometry(WW,WH),rm);room.position.z=.012;g.add(room);
       const gl=new T.Mesh(new T.PlaneGeometry(WW,WH),MP({color:'#0c121a',roughness:.04,metalness:0,transparent:true,opacity:.42,clearcoat:1,envMapIntensity:1.4}));gl.position.z=.035;g.add(gl);
       const soot=new T.Mesh(new T.PlaneGeometry(WW*1.7,3),new T.MeshBasicMaterial({map:c.soot,transparent:true,opacity:0,depthWrite:false}));soot.position.set(0,WH/2+1.2,.01);g.add(soot);
-      const sil=new T.Mesh(new T.PlaneGeometry(.75,.95),new T.MeshBasicMaterial({map:c.silA,transparent:true,depthWrite:false}));sil.position.set(0,-WH/2+.42,.02);sil.visible=false;g.add(sil);
+      const sil=new T.Mesh(new T.PlaneGeometry(1.05,1.32),new T.MeshBasicMaterial({map:c.silA,alphaTest:.5,color:'#ffffff'}));sil.position.set(0,-WH/2+.62,.02);sil.visible=false;g.add(sil);
       W.wins.push({g,x,y,f,room,rm,gl,soot,sil,lit})}
     // street lamp + hydrant
     {const pole=cyl(.07,.1,6.5,M({color:'#2a2e33',metalness:.6,roughness:.5}),BX0-2.2,3.25,2.6,sc,12);const arm=box(1.2,.08,.08,pole.material,BX0-2.75,6.45,2.6,sc,false);const head=box(.6,.12,.3,M({color:'#ffe6b0',emissive:'#ffdca0',emissiveIntensity:3}),BX0-3.3,6.38,2.6,sc,false);
@@ -133,7 +133,7 @@ const FR3=(()=>{
       const curve=new T.CatmullRomCurve3([new T.Vector3(0,0,.18),new T.Vector3(0,-.05,.45),new T.Vector3(-.05,-.4,.7),new T.Vector3(-.15,-1.2,.8)]);const hs=new T.Mesh(new T.TubeGeometry(curve,24,.055,12),hose);n.add(hs);
       n.position.set(.46,-.38,-1.15);n.scale.setScalar(.85);cam.add(n);W.noz=n;W.tipLocal=new T.Vector3(0,0,-.33)}
     // particles
-    W.flame=PS(1400,c.blob,true);W.ember=PS(300,c.blob,true);W.smoke=PS(500,c.puff,false);W.water=PS(1800,c.blob,false);W.steam=PS(400,c.puff,false);[W.smoke,W.steam,W.water,W.flame,W.ember].forEach(p=>sc.add(p.o));
+    W.flame=PS(1400,c.blob,true);W.ember=PS(300,c.blob,true);W.smoke=PS(500,c.puff,false);W.water=PS(3200,c.blob,false);W.steam=PS(400,c.puff,false);[W.smoke,W.steam,W.water,W.flame,W.ember].forEach(p=>sc.add(p.o));
     // camera framing: fit the truck and the whole building
     const left=-7.2,right=BX0+Wb+1.4,top=Hb+(L.roof?3:1.4);W.frame={left,right,top}}
   function setCam(aspect){const f=W.frame;cam.aspect=aspect;cam.fov=46;const vf=cam.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*aspect);const cx=(f.left+f.right)/2,cyy=f.top*.5;
@@ -180,14 +180,14 @@ if(FR3&&B3D.init()){
       let aimP=null;if(S.phase==='play'){const a=S.aim&&S.press?S.aim:S.cur||[1000,520];aimP=facade(a[0],a[1]);}
       if(aimP){const tl=new T.Vector3();W.noz.getWorldPosition(tl);const m=new T.Matrix4().lookAt(tl,aimP,new T.Vector3(0,1,0));const qw=new T.Quaternion().setFromRotationMatrix(m);const pq=new T.Quaternion();cam.getWorldQuaternion(pq);W.noz.quaternion.copy(pq.invert().multiply(qw))}
       if(S.press&&aimP&&S.phase==='play'){S.pressT+=dt;W.noz.updateMatrixWorld(true);const tip=W.tipLocal.clone().applyMatrix4(W.noz.matrixWorld);const d=aimP.clone().sub(tip),dist=d.length(),Tf=.35+dist/30;
-        for(let i=0;i<Math.ceil(dt*1500);i++){const jx=(Math.random()-.5)*.5,jy=(Math.random()-.5)*.5;W.water.emit(tip.x,tip.y,tip.z,(d.x+jx)/Tf,(d.y+jy)/Tf+.5*9.8*Tf,(d.z)/Tf,Tf*(.92+Math.random()*.1),i2=>{W.water.sz[i2]=.09+Math.random()*.08})}
+        for(let i=0;i<Math.ceil(dt*2600);i++){const jx=(Math.random()-.5)*.35,jy=(Math.random()-.5)*.35;W.water.emit(tip.x,tip.y,tip.z,(d.x+jx)/Tf,(d.y+jy)/Tf+.5*9.8*Tf,(d.z)/Tf,Tf*(.92+Math.random()*.1),i2=>{W.water.sz[i2]=.07+Math.random()*.07})}
         if(S.pressT>Tf){const f=S.fires.find(f=>{if(f.hp<=0)return false;const w=W.wins[f.w];return Math.abs(aimP.x-w.x)<FR3.WW/2+.9&&Math.abs(aimP.y-w.y)<FR3.WH/2+1.1});
           if(f){f.hp-=dt*(.75-S.lv*.05);f.hitT=t;if(Math.random()<dt*40)W.steam.emit(aimP.x+(Math.random()-.5)*.8,aimP.y,.6,(Math.random()-.5)*1.2,1+Math.random()*1.5,.6,1.2);if(f.hp<=0){f.hp=0;this.out(S,f)}}
           else if(Math.random()<dt*30)W.steam.emit(aimP.x,aimP.y,.3,(Math.random()-.5)*1.5,-1.5,1.2,.5)}}
-      W.water.step(dt,(i,k)=>{W.water.vel[i*3+1]-=9.8*dt;const c=W.water.col;c[i*4]=.82;c[i*4+1]=.9;c[i*4+2]=1;c[i*4+3]=.5*(1-k*.4)});
+      W.water.step(dt,(i,k)=>{W.water.vel[i*3+1]-=9.8*dt;const c=W.water.col;c[i*4]=.8;c[i*4+1]=.9;c[i*4+2]=1;c[i*4+3]=.6*(1-k*.3);W.water.sz[i]*=1+dt*.8});
       simFire(S,dt,t);
       // trapped people wave
-      S.trapped.forEach(q=>{const w=W.wins[q.w];w.sil.visible=!q.saved&&!(S.lad.st==='board'&&S.lad.tgt===q&&S.lad.bt>.45)&&!(S.lad.carry===q);w.sil.material.map=Math.floor(t*3+q.w)%2?FR3.C().silA:FR3.C().silB;if(!w.lit){w.rm.map=FR3.C().roomLit;w.rm.color.set('#ffffff');w.lit=true}});
+      S.trapped.forEach(q=>{const w=W.wins[q.w];w.sil.visible=!q.saved&&!(S.lad.st==='board'&&S.lad.tgt===q&&S.lad.bt>.45)&&!(S.lad.carry===q);w.sil.material.map=Math.floor(t*3+q.w)%2?FR3.C().silA:FR3.C().silB;w.gl.visible=false;if(!w.lit){w.rm.map=FR3.C().roomLit;w.rm.color.set('#ffffff');w.lit=true}});
       // ladder rescue
       const Ld=S.lad;if(Ld.st!=='idle'){const w=W.wins[Ld.tgt.w];const R=new T.Vector3();W.lroot.getWorldPosition(R);const tg=new T.Vector3(w.x,w.y-FR3.WH/2-.15,1.0);const d=tg.sub(R);
         const yaw=Math.atan2(-d.z,d.x),pit=Math.atan2(d.y,Math.hypot(d.x,d.z)),L=d.length();Ld.yaw=yaw;Ld.pit=pit;Ld.L=L;
