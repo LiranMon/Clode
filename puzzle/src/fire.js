@@ -34,8 +34,8 @@ function drawWindowF(x,w,f,t,trapped){const[wx,wy,ww,wh]=w;RRp(x,wx-7,wy-7,ww+14
   if(f&&(burnt||burn<.9)){x.fillStyle=lg(x,0,wy-90,0,wy,[[0,'rgba(15,10,8,0)'],[1,'rgba(15,10,8,.75)']]);x.beginPath();x.moveTo(wx-6,wy);x.quadraticCurveTo(wx+ww*.2,wy-70,wx+ww/2,wy-95);x.quadraticCurveTo(wx+ww*.8,wy-70,wx+ww+6,wy);x.fill()}
   x.fillStyle=burnt?lg(x,0,wy,0,wy+wh,[[0,'#120e0c'],[1,'#2b2420']]):lg(x,0,wy,0,wy+wh,[[0,'#2c3a55'],[1,'#4a5a78']]);x.fillRect(wx,wy,ww,wh);
   if(!burn&&!burnt&&(w[0]*7+w[1])%3<1){x.fillStyle='rgba(255,210,140,.55)';x.fillRect(wx,wy,ww,wh);x.fillStyle='rgba(160,60,50,.65)';x.fillRect(wx,wy,ww*.22,wh);x.fillRect(wx+ww*.78,wy,ww*.22,wh)}
-  if(trapped){x.save();x.beginPath();x.rect(wx,wy,ww,wh);x.clip();x.fillStyle='rgba(255,200,130,.35)';x.fillRect(wx,wy,ww,wh);x.translate(wx+ww/2,wy+wh+30);x.scale(.38,.38);drawPersonAny(x,trapped.p,0,false);x.restore();
-    const wave=Math.sin(t*8)*.5;x.save();x.translate(wx+ww/2+28,wy+wh*.55);x.rotate(-1.1+wave);RRp(x,-7,-70,14,72,7,trapped.p.shirt);Cp(x,0,-72,9,trapped.p.skin);x.restore();
+  if(trapped){x.save();x.beginPath();x.rect(wx,wy,ww,wh);x.clip();x.fillStyle=lg(x,0,wy,0,wy+wh,[[0,'rgba(255,170,90,.75)'],[1,'rgba(255,220,150,.9)']]);x.fillRect(wx,wy,ww,wh);x.translate(wx+ww/2,wy+wh+30);x.scale(.38,.38);drawPersonAny(x,trapped.p,0,false);x.restore();
+    const wave=Math.sin(t*8)*.5;x.save();x.translate(wx+ww/2+28,wy+wh*.55);x.rotate(-1.1+wave);RRp(x,-7,-70,14,72,7,'rgba(14,10,10,.92)');Cp(x,0,-72,9,'rgba(14,10,10,.92)');x.restore();
     const a=.5+.5*Math.sin(t*5);x.save();x.font='700 26px Rubik,sans-serif';x.textAlign='center';x.fillStyle=`rgba(255,255,255,${.6+.4*a})`;x.fillText('הצילו!',wx+ww/2,wy-18);x.restore()}
   if(burn>0){x.fillStyle=rg(x,wx+ww/2,wy+wh*.7,5,ww,[[0,`rgba(255,235,140,${.95*burn})`],[.5,`rgba(255,120,20,${.85*burn})`],[1,`rgba(120,20,0,${.6*burn})`]]);x.fillRect(wx,wy,ww,wh)}
   if(!burn&&!burnt){x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.moveTo(wx+6,wy+4);x.lineTo(wx+36,wy+4);x.lineTo(wx+6,wy+48);x.fill()}

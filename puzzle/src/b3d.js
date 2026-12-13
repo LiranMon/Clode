@@ -85,7 +85,7 @@ const B3D=(()=>{
     for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),d=Math.hypot(x,y),a=Math.atan2(y,x);const k=Math.pow(d/.62,2);const rr=1+.06*Math.sin(a*7+s)*k;p.setX(i,x*rr);p.setY(i,y*rr);p.setZ(i,(Math.sin(a*23+s)*.03+Math.sin(a*9)*.02)*k-k*.03)}
     geo.computeVertexNormals();const l=new T.Mesh(geo,m.lettuce);l.rotation.x=-Math.PI/2;l.position.y=.03;g.add(l);return g};
   B.tomato=s=>{const m=mats(),g=new T.Group();[[-.18,.04],[.19,-.03]].forEach(([dx,dz],i)=>{const geo=new T.CylinderGeometry(.32,.32,.05,64);const t=new T.Mesh(geo,[m.tomSkin,m.tomTop,m.tomSkin]);t.position.set(dx,.027+i*.006,dz);t.rotation.set(i?.03:-.03,i*1.3,i?-.02:.03);g.add(t)});return g};
-  B.onion=s=>{const m=mats(),g=new T.Group();[[.3,.08,0],[.21,-.12,.05],[.25,.15,-.2],[.14,-.2,-.1]].forEach(([r,x,z],i)=>{const t=new T.Mesh(new T.TorusGeometry(r,.034,10,64),[m.onion]);t.rotation.x=Math.PI/2;t.scale.z=.7;t.position.set(x*.6,.018,z*.6);g.add(t);
+  B.onion=s=>{const m=mats(),g=new T.Group();[[.3,.08,0],[.21,-.12,.05],[.25,.15,-.2],[.14,-.2,-.1]].forEach(([r,x,z],i)=>{const t=new T.Mesh(new T.TorusGeometry(r,.05,12,64),[m.onion]);t.rotation.x=Math.PI/2;t.scale.z=.7;t.position.set(x*.6,.018,z*.6);g.add(t);
     const t2=new T.Mesh(new T.TorusGeometry(r+.012,.006,6,64),m.onionSkin);t2.rotation.x=Math.PI/2;t2.position.copy(t.position);t2.position.y-=.006;t2.scale.z=.7;g.add(t2)});return g};
   B.pickle=s=>{const m=mats(),g=new T.Group();[[.25,.1],[-.2,.2],[-.1,-.25],[.18,-.2]].forEach(([x,z],i)=>{const t=new T.Mesh(new T.CylinderGeometry(.13,.13,.02,40),[m.pickleSkin,m.pickle,m.pickle]);t.position.set(x,.012+i*.002,z);t.rotation.set(.05*(i-1.5),0,.04);g.add(t)});return g};
   B.bacon=s=>{const m=mats(),g=new T.Group();[-.13,.13].forEach((dz,i)=>{const geo=new T.BoxGeometry(1.15,.018,.2,80,1,6);const p=geo.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k);p.setY(k,p.getY(k)+Math.sin(x*14+i*2)*.016+Math.sin(z*30+x*5)*.004-Math.max(0,Math.abs(x)-.45)*.25)}
@@ -180,6 +180,6 @@ const B3D=(()=>{
     if(!ocam)ocam=new T.OrthographicCamera(-1,1,1,-1,.1,20);ocam.left=-1.4;ocam.right=1.4;ocam.top=4.1;ocam.bottom=-.1;ocam.position.set(0,.4,8);ocam.lookAt(0,0,0);ocam.updateProjectionMatrix();
     const cw=pxW,ch=Math.round(pxW*1.5);R.setSize(cw,ch,false);R.setClearColor(0,0);front.intensity=1.6;R.render(scene,ocam);front.intensity=0;const c=document.createElement('canvas');c.width=cw;c.height=ch;c.getContext('2d').drawImage(R.domElement,0,0);
     g.traverse(o=>{if(o.geometry)o.geometry.dispose()});if(PIMG.size>80)PIMG.delete(PIMG.keys().next().value);PIMG.set(key,c);return c}
-  return{init,render,stack,img,stackPx,personImg,H,ok:()=>ok&&!failed,fail:()=>failed}
+  return{B,mats,tx,lathe,R:()=>R,envTex:()=>env,init,render,stack,img,stackPx,personImg,H,ok:()=>ok&&!failed,fail:()=>failed}
 })();
 window.B3D=B3D;

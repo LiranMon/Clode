@@ -2,7 +2,7 @@
 """Inject src/*.js, src/games.css and src/games.html into game.html between @@ markers."""
 import os,re
 D=os.path.dirname(os.path.abspath(__file__));G=os.path.join(D,'..','game.html')
-JS=['engine.js','people.js','b3d.js','burger.js','carwash.js','fire.js','spot.js']
+JS=['engine.js','people.js','b3d.js','burger.js','tex3d.js','kitchen3d.js','carwash.js','fire.js','spot.js']
 s=open(G).read()
 def put(tag,content,o,c):
     global s

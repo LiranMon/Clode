@@ -56,5 +56,8 @@ function drawPerson(x,p,mood=0,blink=false){
   if(p.style==='bald'){[-1,1].forEach(sd=>{x.beginPath();x.moveTo(sd*50,-330);x.quadraticCurveTo(sd*56,-310,sd*50,-292);x.lineTo(sd*45,-300);x.quadraticCurveTo(sd*48,-316,sd*44,-334);x.closePath();x.fillStyle=hr;x.fill()});Ep(x,-14,-355,18,8,-.3,'rgba(255,255,255,.25)')}
   x.restore();x.restore();
 }
-/* 3D person when WebGL is available, else the painted one */
-function drawPersonAny(x,p,mood=0,blink=false){if(typeof B3D!=='undefined'&&B3D&&!B3D.fail()){const s=Math.abs(x.getTransform().a)||1;const im=B3D.personImg(p,mood>0?1:0,blink,Math.min(700,280*s));if(im){x.drawImage(im,-140,-410,280,420);return}}drawPerson(x,p,mood,blink)}
+/* realistic backlit silhouette (no cartoon faces) */
+function drawPersonAny(x,p,mood=0,blink=false){const k=p.kid?.82:1;x.save();x.scale(k,k);const c='rgba(14,10,10,.92)';x.fillStyle=c;
+  x.beginPath();x.moveTo(-104,10);x.lineTo(-100,-200);x.quadraticCurveTo(-96,-246,-40,-256);x.lineTo(-22,-262);x.lineTo(-20,-282);x.lineTo(20,-282);x.lineTo(22,-262);x.lineTo(40,-256);x.quadraticCurveTo(96,-246,100,-200);x.lineTo(104,10);x.closePath();x.fill();
+  x.beginPath();x.ellipse(0,-322,46,58,0,0,TAU);x.fill();if(p.style==='long'){x.beginPath();x.moveTo(-50,-330);x.quadraticCurveTo(-70,-240,-58,-212);x.lineTo(58,-212);x.quadraticCurveTo(70,-240,50,-330);x.fill()}if(p.style==='bun'){x.beginPath();x.arc(0,-384,22,0,TAU);x.fill()}if(p.style==='cap'){x.fillRect(-54,-360,108,12)}
+  x.globalCompositeOperation='source-atop';const g=x.createLinearGradient(-110,0,110,0);g.addColorStop(0,'rgba(255,150,60,.28)');g.addColorStop(.25,'rgba(0,0,0,0)');g.addColorStop(.75,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(255,150,60,.28)');x.fillStyle=g;x.fillRect(-120,-420,240,440);x.restore()}

@@ -9,8 +9,6 @@ const SPOT_DIFFS=[
   [D=>{D.aw=PAL.aw.find(c=>c!==D.aw)},D=>[560,300,70]],
   [D=>{D.door=PAL.door.find(c=>c!==D.door)},D=>[730,400,45]],
   [D=>{D.car.c=PAL.car.find(c=>c!==D.car.c)},D=>[470,540,70]],
-  [D=>{D.p.shirt=SHIRTS.find(c=>c!==D.p.shirt)},D=>[300,478,36]],
-  [D=>{D.p.glasses=!D.p.glasses},D=>[300,425,28]],
   [D=>{D.cur[1]=PAL.cur.find(c=>c!==D.cur[1])},D=>[180,145,40]],
   [D=>{D.lit[3]=true},D=>[70,245,40]],
   [D=>{D.ac=false},D=>[245,230,35]],
@@ -76,8 +74,6 @@ function drawSpot(x,D){
   {const c=D.hyd;RRp(x,20,448,20,32,5,lg(x,20,0,40,0,[[0,mixHex(c,'#000000',.35)],[.5,c],[1,mixHex(c,'#000000',.35)]]));RRp(x,16,444,28,7,3,mixHex(c,'#000000',.2));Cp(x,30,442,6,c)}
   if(D.bin){RRp(x,648,436,28,46,4,lg(x,648,0,676,0,[[0,'#2f4f3a'],[.5,'#4b7a5b'],[1,'#2f4f3a']]));RRp(x,645,432,34,7,3,'#23392b')}
   if(D.bike){x.save();x.strokeStyle='#1b1b1b';x.lineWidth=3;[[392,474],[438,474]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,16,0,TAU);x.stroke()});x.strokeStyle='#2c7fb8';x.lineWidth=4;x.beginPath();x.moveTo(392,474);x.lineTo(408,452);x.lineTo(430,452);x.lineTo(438,474);x.moveTo(408,452);x.lineTo(416,474);x.lineTo(392,474);x.moveTo(430,452);x.lineTo(428,442);x.stroke();RRp(x,402,446,14,5,2,'#1b1b1b');x.restore()}
-  // person
-  x.save();x.translate(300,505);x.scale(.24,.24);RRp(x,-60,0,50,190,20,'#33363b');RRp(x,10,0,50,190,20,'#33363b');x.translate(0,0);drawPersonAny(x,D.p,1,false);x.restore();
   // car
   if(D.car.on){x.save();x.translate(470,586);x.scale(.24,.24);drawVehicle(x,D.car.k,0,0,D.car.c);x.restore()}
   // warm light
