@@ -48,28 +48,44 @@ const VKEYS=['hatch','jeep','pickup','fire','bus'];
 function drawVehicle(x,k,rot=0,shine=0,paint){const V=VEH[k],pc=paint||V.paint;x.save();Ep(x,0,4,V.box[2]*.48,22,0,'rgba(0,0,0,.35)');V.body(x,pc);V.win(x);V.det(x,pc);
   V.w.forEach(([wx,r])=>{x.save();x.globalCompositeOperation='source-over';Cp(x,wx,-r*.95,r*1.16,'#151515');x.restore();wheel(x,wx,r,rot)});x.restore()}
 /* --- scene --- */
-function washStatic(x){const V=P?P.V:{x:0,y:0,w:1600,h:1000};
-  x.fillStyle=lg(x,0,V.y,0,700,[[0,'#2c3e50'],[1,'#3d566e']]);x.fillRect(V.x,V.y,V.w,700-V.y);
-  x.save();x.beginPath();x.rect(V.x,120,V.w,560);x.clip();for(let r=0;r*60<560;r++)for(let c=-1;c*60<V.w+60;c++){const tx=V.x+c*60,ty=120+r*60;RRp(x,tx+2,ty+2,56,56,4,lg(x,tx,ty,tx+60,ty+60,[[0,'#e8f4fb'],[1,'#bcd7e6']]))}
-  x.fillStyle=lg(x,0,120,0,680,[[0,'rgba(0,0,0,.2)'],[.4,'rgba(0,0,0,0)'],[1,'rgba(0,30,60,.18)']]);x.fillRect(V.x,120,V.w,560);x.restore();
-  x.fillStyle='#24323f';x.fillRect(V.x,V.y,V.w,130-V.y);for(let i=0;i<5;i++){const lx=200+i*300;RRp(x,lx-70,40,140,26,10,'#fffbe6');x.fillStyle=rg(x,lx,60,10,320,[[0,'rgba(255,250,220,.22)'],[1,'rgba(255,250,220,0)']]);x.fillRect(lx-320,60,640,500)}
-  // big wash brushes on the sides
-  [[90,'#2e86de'],[1510,'#e84393']].forEach(([bx,c])=>{x.fillStyle='#7f8c8d';x.fillRect(bx-8,120,16,560);for(let i=0;i<46;i++){const y=150+i*11;x.fillStyle=i%2?c:mixHex(c,'#ffffff',.25);x.beginPath();x.ellipse(bx,y,62,7,0,0,TAU);x.fill()}});
-  x.fillStyle=lg(x,0,680,0,V.y+V.h,[[0,'#7b8a95'],[1,'#4e5a63']]);x.fillRect(V.x,680,V.w,V.y+V.h-680);
-  x.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<14;i++)x.fillRect(V.x,700+i*24,V.w,2);
-  RRp(x,600,930,400,26,8,'#2b3238');for(let i=0;i<18;i++){x.fillStyle='#11161a';x.fillRect(612+i*21,936,12,14)}
-  x.fillStyle='#f1c40f';for(let i=-1;i*120<V.w;i++)x.fillRect(V.x+i*120+20,690,70,8);
+function washStatic(x){const V=P?P.V:{x:-200,y:-100,w:2000,h:1200};
+  // concrete back wall
+  x.fillStyle=lg(x,0,V.y,0,690,[[0,'#4a5056'],[.5,'#6d747b'],[1,'#5a6168']]);x.fillRect(V.x,V.y,V.w,690-V.y);
+  x.save();x.beginPath();x.rect(V.x,V.y,V.w,690-V.y);x.clip();tex(x,'soft',[V.x,V.y,V.w,700],.45,'overlay');tex(x,'blotch',[V.x,V.y,V.w,700],.14,'multiply');tex(x,'grain',[V.x,V.y,V.w,700],.18,'overlay');
+  x.strokeStyle='rgba(0,0,0,.28)';x.lineWidth=3;for(let i=-2;i*320<V.w+400;i++){const px=V.x+i*320+((V.x%320)+320)%320;x.beginPath();x.moveTo(px,140);x.lineTo(px,690);x.stroke()}x.beginPath();x.moveTo(V.x,420);x.lineTo(V.x+V.w,420);x.stroke();
+  for(let i=0;i<40;i++){const r=rng(i+3);const px=V.x+r()*V.w;x.fillStyle=lg(x,0,600,0,690,[[0,'rgba(30,40,45,0)'],[1,'rgba(30,40,45,.35)']]);x.fillRect(px,560+r()*40,6+r()*16,130)}
+  x.fillStyle=lg(x,0,600,0,690,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.35)']]);x.fillRect(V.x,600,V.w,90);x.restore();
+  // ceiling + LED strips
+  x.fillStyle=lg(x,0,V.y,0,140,[[0,'#15191d'],[1,'#22282e']]);x.fillRect(V.x,V.y,V.w,140-V.y);x.fillStyle='#0d1013';x.fillRect(V.x,134,V.w,8);
+  for(let i=0;i<4;i++){const lx=230+i*380;RRp(x,lx-130,92,260,16,8,'#f6fbff');x.save();x.globalCompositeOperation='lighter';x.fillStyle=rg(x,lx,110,10,420,[[0,'rgba(200,225,255,.22)'],[1,'rgba(200,225,255,0)']]);x.fillRect(lx-420,100,840,600);x.restore()}
+  // sign
+  RRp(x,300,240,300,80,10,'#0e1a26');RRp(x,306,246,288,68,8,lg(x,0,246,0,314,[[0,'#13314d'],[1,'#0b1e30']]));x.save();x.shadowColor='#4fc3ff';x.shadowBlur=18;textOut(x,'שטיפה  •  WASH',450,281,36,'#bfe9ff','rgba(0,0,0,0)');x.restore();
+  // gantry: steel posts and crossbar with nozzles
+  [[70],[1530]].forEach(([gx])=>{RRp(x,gx-26,150,52,560,6,lg(x,gx-26,0,gx+26,0,[[0,'#5b646c'],[.35,'#d6dde3'],[.6,'#9aa4ad'],[1,'#4a525a']]));for(let y=180;y<690;y+=70){Cp(x,gx,y,6,'#3d454c');Cp(x,gx-1,y-1,3,'#b9c2ca')}});
+  RRp(x,40,150,1520,40,6,lg(x,0,150,0,190,[[0,'#d6dde3'],[.5,'#8f99a2'],[1,'#4a525a']]));for(let i=0;i<20;i++){const nx=120+i*72;RRp(x,nx-6,188,12,20,3,'#2f363c');Ep(x,nx,210,5,3,0,'#90caf9')}
+  // rotating brushes (dense cloth strands)
+  [[190,'#1f5fa8'],[1410,'#1f5fa8']].forEach(([bx,c])=>{x.fillStyle='#6f7880';x.fillRect(bx-7,190,14,500);const r=rng(bx);
+    for(let i=0;i<260;i++){const y=210+r()*470,w=40+r()*34,sh=r();x.strokeStyle=mixHex(c,sh<.5?'#000000':'#ffffff',Math.abs(sh-.5)*.7);x.lineWidth=2+r()*3;x.beginPath();x.moveTo(bx-w,y+r()*8);x.quadraticCurveTo(bx,y-6,bx+w,y+r()*8);x.stroke()}
+    x.fillStyle=lg(x,bx-75,0,bx+75,0,[[0,'rgba(0,0,0,.45)'],[.45,'rgba(255,255,255,.08)'],[1,'rgba(0,0,0,.5)']]);x.fillRect(bx-75,205,150,480)});
+  // wet epoxy floor
+  x.fillStyle=lg(x,0,690,0,V.y+V.h,[[0,'#3c454c'],[.3,'#2e353b'],[1,'#1c2126']]);x.fillRect(V.x,690,V.w,V.y+V.h-690);
+  x.save();x.beginPath();x.rect(V.x,690,V.w,V.y+V.h-690);x.clip();tex(x,'grain',[V.x,690,V.w,400],.22,'overlay');tex(x,'blotch',[V.x,690,V.w,400],.3,'soft-light');
+  for(let i=0;i<4;i++){const lx=230+i*380;x.fillStyle=rg(x,lx,760,4,200,[[0,'rgba(220,235,255,.22)'],[1,'rgba(220,235,255,0)']]);x.save();x.translate(lx,760);x.scale(1.4,.25);x.fillRect(-200,-200,400,400);x.restore()}
+  const r=rng(17);for(let i=0;i<26;i++){const px=V.x+r()*V.w,py=720+r()*250;x.fillStyle='rgba(160,190,215,.10)';x.beginPath();x.ellipse(px,py,30+r()*90,5+r()*10,0,0,TAU);x.fill()}x.restore();
+  x.fillStyle='#d4a514';for(let i=-1;i*140<V.w;i++){x.save();x.translate(V.x+i*140+30,700);x.transform(1,0,-.6,1,0,0);x.fillRect(0,0,70,10);x.restore()}
+  RRp(x,560,940,480,28,6,'#14181c');for(let i=0;i<30;i++){x.fillStyle='#3a434b';x.fillRect(570+i*15.5,944,8,20)}
 }
-const WSTEPS=[{k:'mud',n:'מורידים את הבוץ',tool:'hose'},{k:'soap',n:'סבון!',tool:'sponge'},{k:'rinse',n:'שוטפים את הקצף',tool:'hose'},{k:'dry',n:'מייבשים',tool:'towel'}];
+const WSTEPS=[{k:'mud',n:'מורידים את הבוץ',tool:'hose'},{k:'soap',n:'סבון!',tool:'sponge'},{k:'rims',n:'מקרצפים את החישוקים',tool:'brush'},{k:'rinse',n:'שוטפים את הקצף',tool:'hose'},{k:'dry',n:'מייבשים',tool:'towel'}];
 function toolDraw(x,tool,px,py,t,on){x.save();x.translate(px,py);
   if(tool==='hose'){x.save();x.translate(70,-90);x.rotate(-.55);RRp(x,-12,0,24,90,8,'#222');RRp(x,-20,-20,40,40,12,'#f1c40f');RRp(x,-8,-90,16,80,6,lg(x,-8,0,8,0,[[0,'#9aa3ab'],[.5,'#eef1f4'],[1,'#7d868f']]));x.restore()}
   if(tool==='sponge'){x.rotate(-.2);RRp(x,-60,-38,120,76,22,lg(x,0,-38,0,38,[[0,'#ffe066'],[1,'#f0a500']]));RRp(x,-60,14,120,24,10,'#2ecc71');const r=rng(4);for(let i=0;i<18;i++)Cp(x,-48+r()*96,-28+r()*36,2+r()*3,'rgba(160,100,0,.35)')}
+  if(tool==='brush'){x.rotate(-.5);RRp(x,-14,-10,28,120,10,lg(x,-14,0,14,0,[[0,'#1d1d1d'],[.5,'#555'],[1,'#1d1d1d']]));RRp(x,-44,-60,88,52,10,'#c0392b');for(let i=-38;i<=38;i+=6){x.strokeStyle='#f5f0dc';x.lineWidth=3;x.beginPath();x.moveTo(i,-60);x.lineTo(i,-84);x.stroke()}}
   if(tool==='towel'){x.rotate(.15);RRp(x,-70,-44,140,88,14,lg(x,0,-44,0,44,[[0,'#5dade2'],[1,'#2471a3']]));x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=2;for(let i=-60;i<70;i+=10){x.beginPath();x.moveTo(i,-40);x.lineTo(i,40);x.stroke()}RRp(x,-70,28,140,16,8,'#1b4f72')}
   x.restore()}
 GAMES.carwash={name:'שטיפת מכוניות',sub:'שוטפים, מסבנים ומייבשים עד שהרכב מבריק',edge:'#2e86de',W:1600,H:1000,levels:VKEYS.map(k=>VEH[k].n),
   cover(x,lv){x.save();x.scale(.4,.48);x.translate(0,-80);washStatic(x);x.restore();x.save();x.translate(320,330);x.scale(.36,.36);drawVehicle(x,VKEYS[Math.max(0,lv)]);x.restore();
     if(lv<0){x.save();x.translate(320,330);x.scale(.36,.36);const r=rng(3);for(let i=0;i<30;i++)Cp(x,-450+r()*900,-300+r()*260,18+r()*26,`rgba(240,248,255,${.7+r()*.3})`);x.restore()}},
-  start(S,lv){const k=VKEYS[lv],V=VEH[k];const k2=Math.min(1,1300/V.box[2]);Object.assign(S,{lv,k,V,K:k2,cx:-900,gy:880,step:-1,rot:0,phase:'in',t:0,parts:[],sparks:[],R:.5,last:null,prog:0,hintT:0});
+  start(S,lv){const k=VKEYS[lv],V=VEH[k];const k2=Math.min(1,1300/V.box[2]);Object.assign(S,{lv,k,V,W:WSTEPS.filter(w=>w.k!=='rims'||lv>=2),K:k2,cx:-900,gy:880,step:-1,rot:0,phase:'in',t:0,parts:[],sparks:[],R:.5,last:null,prog:0,hintT:0});
     const bw=V.box[2],bh=V.box[3];S.L={};const mk=()=>{const c=document.createElement('canvas');c.width=Math.ceil(bw*S.R);c.height=Math.ceil(bh*S.R);return c};
     S.mask=mk();{const x=S.mask.getContext('2d');x.scale(S.R,S.R);x.translate(-V.box[0],-V.box[1]);V.body(x,'#000');V.win(x);V.w.forEach(([wx,r])=>{})}
     S.L.mud=mk();{const x=S.L.mud.getContext('2d');x.scale(S.R,S.R);x.translate(-V.box[0],-V.box[1]);const r=rng(lv*31+7);const n=34+lv*10;
@@ -78,23 +94,25 @@ GAMES.carwash={name:'שטיפת מכוניות',sub:'שוטפים, מסבנים 
       for(let i=0;i<14+lv*4;i++){const mx=V.box[0]+r()*bw,my=-60-r()*120;x.beginPath();x.moveTo(mx-30,my);x.quadraticCurveTo(mx,my-30-r()*50,mx+40+r()*60,my-10);x.strokeStyle='rgba(95,66,40,.7)';x.lineWidth=10+r()*14;x.lineCap='round';x.stroke()}
       for(let i=0;i<220;i++){const mx=V.box[0]+r()*bw,my=-40-r()*(bh-60);Cp(x,mx,my,3+r()*9,`rgba(80,55,30,${.6+r()*.4})`)}
       x.globalCompositeOperation='destination-in';x.setTransform(1,0,0,1,0,0);x.drawImage(S.mask,0,0)}
-    S.L.soap=mk();S.L.drops=mk();this.full=this.count(S,S.mask);this.say(S,'')},
+    S.L.soap=mk();S.L.drops=mk();S.L.rims=mk();{const x=S.L.rims.getContext('2d');x.scale(S.R,S.R);x.translate(-V.box[0],-V.box[1]);const r=rng(lv*5+1);
+      V.w.forEach(([wx,rr])=>{Cp(x,wx,-rr,rr*.66,'rgba(48,36,26,.9)');for(let i=0;i<40;i++){const a=r()*TAU,d=r()*rr*.62;Cp(x,wx+Math.cos(a)*d,-rr+Math.sin(a)*d,4+r()*8,`rgba(${70+r()*30},${50+r()*20},30,.95)`)}})}
+    this.full=this.count(S,S.mask);this.say(S,'')},
   count(S,c){const d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]>60)n++;return n||1},
   say(S,t){},
   toLocal(S,px,py){return[(px-S.cx)/S.K,(py-S.gy)/S.K]},
-  brush(S,px,py,lpx,lpy){const st=WSTEPS[S.step];if(!st)return;const V=S.V;const L=st.k==='mud'?S.L.mud:st.k==='soap'?S.L.soap:st.k==='rinse'?S.L.soap:S.L.drops;const x=L.getContext('2d');
+  brush(S,px,py,lpx,lpy){const st=S.W[S.step];if(!st)return;const V=S.V;const L=S.L[st.k==='rinse'?'soap':st.k==='dry'?'drops':st.k];const x=L.getContext('2d');
     x.setTransform(S.R,0,0,S.R,-V.box[0]*S.R,-V.box[1]*S.R);const[ax,ay]=this.toLocal(S,lpx??px,lpy??py),[bx,by]=this.toLocal(S,px,py);const d=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.ceil(d/20));
     for(let i=0;i<=n;i++){const qx=lerp(ax,bx,i/n),qy=lerp(ay,by,i/n);
       if(st.k==='soap'){x.globalCompositeOperation='source-over';for(let j=0;j<5;j++){const rr=14+Math.random()*26,ox=(Math.random()-.5)*110,oy=(Math.random()-.5)*90;Cp(x,qx+ox,qy+oy,rr,rg(x,qx+ox,qy+oy,rr*.1,rr,[[0,'rgba(255,255,255,.98)'],[.75,'rgba(235,245,255,.95)'],[1,'rgba(190,215,240,.9)']],-rr*.3,-rr*.3))}}
-      else{x.globalCompositeOperation='destination-out';Cp(x,qx,qy,st.k==='dry'?80:70,'rgba(0,0,0,.85)')}}
+      else{x.globalCompositeOperation='destination-out';Cp(x,qx,qy,st.k==='dry'?80:st.k==='rims'?34:70,st.k==='rims'?'rgba(0,0,0,.5)':'rgba(0,0,0,.85)')}}
     if(st.k==='soap'){x.globalCompositeOperation='destination-in';x.setTransform(1,0,0,1,0,0);x.drawImage(S.mask,0,0)}x.globalCompositeOperation='source-over'},
-  down(S,px,py,id){if(S.phase!=='wash')return;S.last=[px,py];S.press=true;const tool=WSTEPS[S.step].tool;
-    if(tool==='hose')noiseStart(1800,.7,.07);else if(tool==='towel')noiseStart(700,.6,.03,'lowpass');this.brush(S,px,py)},
+  down(S,px,py,id){if(S.phase!=='wash')return;S.last=[px,py];S.press=true;const tool=S.W[S.step].tool;
+    if(tool==='hose')noiseStart(1800,.7,.07);else if(tool==='brush')noiseStart(3000,.5,.03,'highpass');else if(tool==='towel')noiseStart(700,.6,.03,'lowpass');this.brush(S,px,py)},
   move(S,px,py,pressed){S.cur=[px,py];if(!pressed||!S.press||S.phase!=='wash')return;const l=S.last;this.brush(S,px,py,l[0],l[1]);S.last=[px,py];
-    if(WSTEPS[S.step].tool==='sponge'&&Math.random()<.12)tone(320+Math.random()*120,0,.08,'sine',.05,240)},
+    if(S.W[S.step].tool==='sponge'&&Math.random()<.12)tone(320+Math.random()*120,0,.08,'sine',.05,240)},
   up(S){S.press=false;noiseStop()},
-  nextStep(S){S.step++;S.prog=0;if(S.step>=WSTEPS.length){S.phase='shine';S.t=0;noiseStop();S.press=false;const t=praise('win');say('וואו! מבריק!');return}
-    const st=WSTEPS[S.step];if(st.k==='rinse'){}if(st.k==='dry'){const x=S.L.drops.getContext('2d');x.setTransform(S.R,0,0,S.R,-S.V.box[0]*S.R,-S.V.box[1]*S.R);const r=rng(5);
+  nextStep(S){S.step++;S.prog=0;if(S.step>=S.W.length){S.phase='shine';S.t=0;noiseStop();S.press=false;const t=praise('win');say('וואו! מבריק!');return}
+    const st=S.W[S.step];if(st.k==='rinse'){}if(st.k==='dry'){const x=S.L.drops.getContext('2d');x.setTransform(S.R,0,0,S.R,-S.V.box[0]*S.R,-S.V.box[1]*S.R);const r=rng(5);
       for(let i=0;i<260;i++){const dx=S.V.box[0]+r()*S.V.box[2],dy=S.V.box[1]+r()*S.V.box[3],dr=4+r()*9;Ep(x,dx,dy,dr*.8,dr,0,rg(x,dx,dy,1,dr,[[0,'rgba(255,255,255,.95)'],[.5,'rgba(180,220,255,.55)'],[1,'rgba(120,170,220,.3)']],-dr*.3,-dr*.4))}
       x.globalCompositeOperation='destination-in';x.setTransform(1,0,0,1,0,0);x.drawImage(S.mask,0,0);x.globalCompositeOperation='source-over'}
     if(S.step>0)sfx.snap();say(st.n)},
@@ -103,22 +121,22 @@ GAMES.carwash={name:'שטיפת מכוניות',sub:'שוטפים, מסבנים 
     if(S.phase==='out'){S.cx+=dt*900*Math.min(1,S.t);S.rot+=dt*900/(V.w[0][1]*S.K);if(S.cx>2600&&!S.fin){S.fin=true;finishLevel()}}
     if(S.phase==='shine'&&S.t>2.2){S.phase='out';S.t=0;tone(392,0,.25,'square',.08);tone(392,.32,.35,'square',.08)}
     // progress
-    if(S.phase==='wash'){S.hintT+=dt;S.cT=(S.cT||0)+dt;if(S.cT>.25){S.cT=0;const st=WSTEPS[S.step];const L=st.k==='mud'?S.L.mud:st.k==='soap'||st.k==='rinse'?S.L.soap:S.L.drops;
+    if(S.phase==='wash'){S.hintT+=dt;S.cT=(S.cT||0)+dt;if(S.cT>.25){S.cT=0;const st=S.W[S.step];const L=S.L[st.k==='rinse'?'soap':st.k==='dry'?'drops':st.k];
       const n=this.count(S,L);if(st.k==='soap')S.prog=Math.min(1,n/(this.full*.75));else{if(S.base==null||S.baseStep!==S.step){S.base=n;S.baseStep=S.step}S.prog=Math.min(1,1-n/S.base)}
       if(S.prog>=.88&&!S.adv){S.adv=true;S.fade=1;S.fadeStep=S.step}}
-      if(S.fade>0){S.fade-=dt*2.5;if(S.fade<=0){const st=WSTEPS[S.fadeStep];if(st.k!=='soap'){const L=st.k==='mud'?S.L.mud:st.k==='rinse'?S.L.soap:S.L.drops;L.getContext('2d').clearRect(0,0,L.width,L.height)}else{const x2=S.L.soap.getContext('2d');x2.globalCompositeOperation='source-over';x2.fillStyle='rgba(245,250,255,.9)';x2.globalAlpha=.6;x2.fillRect(0,0,9999,9999);x2.globalAlpha=1;x2.globalCompositeOperation='destination-in';x2.drawImage(S.mask,0,0);x2.globalCompositeOperation='source-over'}
+      if(S.fade>0){S.fade-=dt*2.5;if(S.fade<=0){const st=S.W[S.fadeStep];if(st.k!=='soap'){const L=S.L[st.k==='rinse'?'soap':st.k==='dry'?'drops':st.k];L.getContext('2d').clearRect(0,0,L.width,L.height)}else{const x2=S.L.soap.getContext('2d');x2.globalCompositeOperation='source-over';x2.fillStyle='rgba(245,250,255,.9)';x2.globalAlpha=.6;x2.fillRect(0,0,9999,9999);x2.globalAlpha=1;x2.globalCompositeOperation='destination-in';x2.drawImage(S.mask,0,0);x2.globalCompositeOperation='source-over'}
         S.adv=false;S.base=null;noiseStop();S.press=false;this.nextStep(S)}}}
     // draw
     layerDraw(x,'bg',washStatic);
     x.save();x.translate(S.cx,S.gy);x.scale(S.K,-S.K*.35);x.globalAlpha=.18;drawVehicle(x,S.k,S.rot);x.restore();
     x.save();x.translate(S.cx,S.gy);x.scale(S.K,S.K);drawVehicle(x,S.k,S.rot);
     const bx=V.box[0],by=V.box[1],bw=V.box[2],bh=V.box[3];const fa=S.fade>0?S.fade:1;
-    [['mud',S.L.mud],['soap',S.L.soap],['drops',S.L.drops]].forEach(([n,L])=>{const fading=S.fade>0&&((n==='mud'&&WSTEPS[S.fadeStep].k==='mud')||(n==='soap'&&WSTEPS[S.fadeStep].k==='rinse')||(n==='drops'&&WSTEPS[S.fadeStep].k==='dry'));x.globalAlpha=fading?fa:1;x.drawImage(L,bx,by,bw,bh)});x.globalAlpha=1;
+    [['mud',S.L.mud],['soap',S.L.soap],['rims',S.L.rims],['drops',S.L.drops]].forEach(([n,L])=>{const fk=S.fade>0&&S.W[S.fadeStep].k;const fading=fk&&(n===fk||(n==='soap'&&fk==='rinse')||(n==='drops'&&fk==='dry'));x.globalAlpha=fading?fa:1;x.drawImage(L,bx,by,bw,bh)});x.globalAlpha=1;
     if(S.phase==='shine'||S.phase==='out'){const r=rng(Math.floor(t*6));for(let i=0;i<8;i++){const sx=bx+r()*bw,sy=by+r()*bh*.8,ss=10+r()*18;x.save();x.translate(sx,sy);x.rotate(t);starPath(x,0,0,ss,ss*.3,4);x.fillStyle='rgba(255,255,255,.9)';x.shadowColor='#fff';x.shadowBlur=12;x.fill();x.restore()}
       x.fillStyle=lg(x,bx+((t*800)%(bw+600))-300,0,bx+((t*800)%(bw+600)),0,[[0,'rgba(255,255,255,0)'],[.5,'rgba(255,255,255,.35)'],[1,'rgba(255,255,255,0)']]);x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();x.globalCompositeOperation='source-atop';x.fillRect(bx,by,bw,bh);x.restore()}
     x.restore();
     // water / tool
-    const st=WSTEPS[S.step];if(S.phase==='wash'&&st){const cur=S.press&&S.last?S.last:null;
+    const st=S.W[S.step];if(S.phase==='wash'&&st){const cur=S.press&&S.last?S.last:null;
       if(cur&&st.tool==='hose'){for(let i=0;i<6;i++)S.parts.push({x:cur[0]+46+(Math.random()-.5)*10,y:cur[1]-70,vx:-150-Math.random()*90+(Math.random()-.5)*60,vy:220+Math.random()*120,life:.35})
         for(let i=0;i<3;i++)S.parts.push({x:cur[0]+(Math.random()-.5)*50,y:cur[1]+(Math.random()-.5)*30,vx:(Math.random()-.5)*300,vy:-100-Math.random()*200,life:.45,g:1})}
       if(cur&&st.tool==='sponge'&&Math.random()<.4)S.parts.push({x:cur[0]+(Math.random()-.5)*90,y:cur[1]-20,vx:(Math.random()-.5)*40,vy:-60-Math.random()*60,life:1.2,b:1,r:6+Math.random()*10})}
@@ -128,10 +146,10 @@ GAMES.carwash={name:'שטיפת מכוניות',sub:'שוטפים, מסבנים 
       if(pos)toolDraw(x,st.tool,pos[0],pos[1],t,S.press);else{const hx=800+Math.sin(t*1.6)*240,hy=560+Math.cos(t*3.2)*40;x.globalAlpha=.9;toolDraw(x,st.tool,hx,hy,t,false);x.globalAlpha=1;
         x.save();x.translate(hx+10,hy+50);Cp(x,0,0,26+Math.sin(t*6)*4,'rgba(255,255,255,.35)');x.restore()}}
     // HUD
-    if(S.step>=0){const hy=118;x.save();x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=14;RRp(x,520,hy-36,560,72,36,'rgba(15,25,35,.72)');x.restore();
-      WSTEPS.forEach((w,i)=>{const cx=580+i*70,on=i===S.step,dn=i<S.step||S.phase!=='wash';Cp(x,cx,hy,24,dn?'#27ae60':on?'#f1c40f':'rgba(255,255,255,.18)');
+    if(S.step>=0){const hy=118;x.save();x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=14;RRp(x,520,hy-36,S.W.length>4?630:560,72,36,'rgba(15,25,35,.72)');x.restore();
+      S.W.forEach((w,i)=>{const cx=580+i*70,on=i===S.step,dn=i<S.step||S.phase!=='wash';Cp(x,cx,hy,24,dn?'#27ae60':on?'#f1c40f':'rgba(255,255,255,.18)');
         if(dn){x.beginPath();x.moveTo(cx-10,hy);x.lineTo(cx-3,hy+8);x.lineTo(cx+11,hy-8);x.strokeStyle='#fff';x.lineWidth=4;x.lineCap='round';x.stroke()}else textOut(x,String(i+1),cx,hy+1,22,on?'#3a2a00':'#fff','rgba(0,0,0,0)')});
-      if(S.phase==='wash'){RRp(x,870,hy-10,180,20,10,'rgba(255,255,255,.15)');RRp(x,870,hy-10,Math.max(20,180*S.prog),20,10,'#2ecc71');textOut(x,WSTEPS[S.step].n,800,hy+66,36,'#fff')}}
+      if(S.phase==='wash'){const pbx=S.W.length>4?940:870;RRp(x,pbx,hy-10,180,20,10,'rgba(255,255,255,.15)');RRp(x,pbx,hy-10,Math.max(20,180*S.prog),20,10,'#2ecc71');textOut(x,S.W[S.step].n,800,hy+66,36,'#fff')}}
   },
   stop(S){noiseStop()}
 };

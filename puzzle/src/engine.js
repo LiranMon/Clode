@@ -46,3 +46,18 @@ function gameHubCard(id){const g=GAMES[id];const n=[0,1,2,3,4].filter(l=>done[`$
   return{name:g.name,edge:g.edge,meta:`${n} מתוך 5 כוכבים`,cover:()=>cover640(x=>g.cover(x,-1)),go:()=>{renderGamesLv(id);show('gamesLv')}}}
 $('#playBack').onclick=()=>{const id=P&&P.id;closeWin();playStop();if(id){renderGamesLv(id);show('gamesLv')}else show('home')};
 addEventListener('resize',()=>{clearTimeout(window.__playRT);window.__playRT=setTimeout(sizePlay,120)});
+/* ---- realistic textures: tileable value noise used as overlay on surfaces ---- */
+const TEXC={};
+function noiseCanvas(size,seed,base,oct){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');const img=x.createImageData(size,size);const r=rng(seed);const data=new Float32Array(size*size);
+  for(let o=0;o<oct;o++){const g=base<<o,amp=1/(1<<o),grid=new Float32Array(g*g);for(let i=0;i<g*g;i++)grid[i]=r();
+    for(let y=0;y<size;y++){const fy=y/size*g,y0=Math.floor(fy),ty=fy-y0,sy=ty*ty*(3-2*ty),r0=(y0%g)*g,r1=((y0+1)%g)*g;
+      for(let xx=0;xx<size;xx++){const fx=xx/size*g,x0=Math.floor(fx),tx=fx-x0,sx=tx*tx*(3-2*tx),a=grid[r0+x0%g],b=grid[r0+(x0+1)%g],c2=grid[r1+x0%g],d=grid[r1+(x0+1)%g];
+        data[y*size+xx]+=amp*((a*(1-sx)+b*sx)*(1-sy)+(c2*(1-sx)+d*sx)*sy)}}}
+  let mn=1e9,mx=-1e9;for(const v of data){if(v<mn)mn=v;if(v>mx)mx=v}for(let i=0;i<data.length;i++){const v=Math.round((data[i]-mn)/(mx-mn)*255);img.data[i*4]=img.data[i*4+1]=img.data[i*4+2]=v;img.data[i*4+3]=255}
+  x.putImageData(img,0,0);return c}
+function grainCanvas(size,seed){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');const img=x.createImageData(size,size);const r=rng(seed);for(let i=0;i<size*size;i++){const v=Math.round(r()*255);img.data[i*4]=img.data[i*4+1]=img.data[i*4+2]=v;img.data[i*4+3]=255}x.putImageData(img,0,0);return c}
+function texCanvas(k){if(!TEXC[k])TEXC[k]=k==='grain'?grainCanvas(128,7):k==='soft'?noiseCanvas(256,3,4,5):k==='blotch'?noiseCanvas(256,11,2,3):noiseCanvas(256,19,8,4);return TEXC[k]}
+/* overlay a texture over the current clip; box = [X,Y,W,H] in current coords */
+function tex(x,k,box,alpha=.3,mode='overlay',scale=1){x.save();x.globalCompositeOperation=mode;x.globalAlpha=alpha;const p=x.createPattern(texCanvas(k),'repeat');
+  if(scale!==1&&p.setTransform)p.setTransform(new DOMMatrix([scale,0,0,scale,0,0]));x.fillStyle=p;x.fillRect(box[0],box[1],box[2],box[3]);x.restore()}
+function gloss(x,X,Y,W,H,a=.35){x.save();x.fillStyle=lg(x,X,Y,X,Y+H,[[0,`rgba(255,255,255,${a})`],[1,'rgba(255,255,255,0)']]);x.beginPath();x.ellipse(X+W/2,Y+H/2,W/2,H/2,0,0,TAU);x.fill();x.restore()}
