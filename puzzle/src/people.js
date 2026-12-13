@@ -56,3 +56,5 @@ function drawPerson(x,p,mood=0,blink=false){
   if(p.style==='bald'){[-1,1].forEach(sd=>{x.beginPath();x.moveTo(sd*50,-330);x.quadraticCurveTo(sd*56,-310,sd*50,-292);x.lineTo(sd*45,-300);x.quadraticCurveTo(sd*48,-316,sd*44,-334);x.closePath();x.fillStyle=hr;x.fill()});Ep(x,-14,-355,18,8,-.3,'rgba(255,255,255,.25)')}
   x.restore();x.restore();
 }
+/* 3D person when WebGL is available, else the painted one */
+function drawPersonAny(x,p,mood=0,blink=false){if(typeof B3D!=='undefined'&&B3D&&!B3D.fail()){const s=Math.abs(x.getTransform().a)||1;const im=B3D.personImg(p,mood>0?1:0,blink,Math.min(700,280*s));if(im){x.drawImage(im,-140,-410,280,420);return}}drawPerson(x,p,mood,blink)}

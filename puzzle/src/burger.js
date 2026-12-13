@@ -36,11 +36,18 @@ function layerArt(x,k){const r=rng(k.length*31+7);
   else if(k==='avocado'){[-96,-32,32,96].forEach(o=>{x.save();x.beginPath();x.ellipse(o,-8,34,8,0,0,TAU);x.fillStyle=lg(x,0,-16,0,0,[[0,'#d7ec8c'],[.6,'#9cc94a'],[1,'#3d5e1a']]);x.fill();x.restore()})}
 }
 const VY=1.32,PT=30,PB=40;
+function draw3D(x,list,cx,y,w,o){if(typeof B3D==="undefined"||!B3D||B3D.fail())return false;const s=P?P.sc:1.5;const r=B3D.img(list,w*s,o);if(!r)return false;if(!(o&&o.el>.5))Ep(x,cx+w*.03,y+w*.02,w*.5,w*.1,0,'rgba(30,15,5,.28)');x.drawImage(r.c,cx-r.ax/s,y-r.ay/s,r.c.width/s,r.c.height/s);return true}
 function drawLayer(x,k,cx,y,w=280){const s=w/280,sy=s*VY;const h=BH[k];
+  if(draw3D(x,[k],cx,y,w))return;
   if(P){const spr=sprite('L-'+k+'-'+Math.round(w),w+20*s,(h+PT+PB)*sy,xx=>{xx.translate(w/2+10*s,(h+PT)*sy);xx.scale(s,sy);layerArt(xx,k)});x.drawImage(spr,cx-w/2-10*s,y-(h+PT)*sy,w+20*s,(h+PT+PB)*sy);return}
   x.save();x.translate(cx,y);x.scale(s,sy);layerArt(x,k);x.restore()}
-function stackH(list,w=280){return list.reduce((a,k)=>a+BH[k],0)*w/280*VY}
-function drawStack(x,list,cx,y,w=280,dys){let yy=y;list.forEach((k,i)=>{const dy=dys&&dys[i]||0;x.save();x.shadowColor='rgba(40,15,0,.35)';x.shadowBlur=6;x.shadowOffsetY=2;drawLayer(x,k,cx,yy+dy,w);x.restore();yy-=BH[k]*w/280*VY})}
+function stackH(list,w=280){if(typeof B3D!=="undefined"&&B3D&&!B3D.fail())return B3D.stackPx(list,w);return list.reduce((a,k)=>a+BH[k],0)*w/280*VY}
+function drawStack(x,list,cx,y,w=280,dys){if(list.length&&draw3D(x,list,cx,y,w))return;let yy=y;list.forEach((k,i)=>{const dy=dys&&dys[i]||0;x.save();x.shadowColor='rgba(40,15,0,.35)';x.shadowBlur=6;x.shadowOffsetY=2;drawLayer(x,k,cx,yy+dy,w);x.restore();yy-=BH[k]*w/280*VY})}
+/* 3D patty on the grill: crossfade raw -> done -> burnt */
+function grill3D(x,sx,sy,sy2,cook,seed){if(typeof B3D==="undefined"||!B3D||B3D.fail())return false;const s=P?P.sc:1;const W=150,o={el:.75,seed:seed%3};
+  const lay=(st,a)=>{if(a<=0)return true;const r=B3D.img(['patty'],W*s,{...o,state:st});if(!r)return false;x.save();x.globalAlpha=a;x.translate(sx,sy+18);x.scale(1,sy2);x.drawImage(r.c,-r.ax/s,-r.ay/s,r.c.width/s,r.c.height/s);x.restore();return true};
+  const flipped=cook>.56;if(!flipped){return lay('raw',1)&&lay('',Math.max(0,cook-.3)*.5)}
+  const d=Math.min(1,(cook-.56)/.44),b=Math.min(1,Math.max(0,(cook-1.35)/.4));return lay('',1)&&(d>=1||lay('raw',(1-d)*.7))&&lay('burnt',b)}
 /* top-view food for grill and tray */
 function pattyTop(x,cx,cy,rx,ry,cook,flipped,seed=1){const burnt=Math.max(0,cook-1.4)/.6;const c1=mixHex(mixHex('#e07b84','#7a4325',Math.min(1,cook)),'#1a0d06',Math.min(1,burnt)),c2=mixHex(mixHex('#a8424f','#3a1b0b',Math.min(1,cook)),'#0a0502',Math.min(1,burnt));
   Ep(x,cx,cy+ry*.2,rx*1.03,ry*1.03,0,'rgba(0,0,0,.4)');x.save();x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,TAU);x.fillStyle=rg(x,cx,cy,rx*.1,rx,[[0,c1],[.85,c2],[1,mixHex(c2,'#000000',.35)]],-rx*.2,-ry*.3);x.fill();x.clip();
@@ -49,6 +56,8 @@ function pattyTop(x,cx,cy,rx,ry,cook,flipped,seed=1){const burnt=Math.max(0,cook
   if(flipped){x.strokeStyle=`rgba(15,4,0,${.55+.3*Math.min(1,burnt)})`;x.lineWidth=rx*.11;for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(cx+i*rx*.42-rx*.3,cy-ry);x.lineTo(cx+i*rx*.42+rx*.3,cy+ry);x.stroke()}}
   if(cook>.3&&burnt<.5){x.fillStyle='rgba(255,230,190,.18)';x.beginPath();x.ellipse(cx-rx*.25,cy-ry*.35,rx*.35,ry*.18,-.3,0,TAU);x.fill()}x.restore()}
 function trayArt(x,k,w,h){const r=rng(k.length*5+1);const cx=w/2,cy=h/2;
+  if(!['ketchup','mustard','mayo'].includes(k)&&typeof B3D!=="undefined"&&B3D&&!B3D.fail()){const L=k==='rawPatty'?'patty':k,o={el:.75,state:k==='rawPatty'?'raw':'',seed:3};const iw=k==='cheese'||k==='lettuce'?96:86;
+    const ok=[[-52,1],[52,2]].every(([dx,sd])=>draw3D(x,[L],cx+dx,cy+18-(k==='top'?18:0),iw,{...o,seed:sd}));if(ok)return}
   const many=(n,fn)=>{for(let i=0;i<n;i++){const t=n===1?.5:i/(n-1);fn(lerp(w*.24,w*.76,t)+(r()-.5)*10,cy+(i%2?10:-8)+(r()-.5)*6,i)}};
   if(k==='rawPatty')many(3,(a,b,i)=>pattyTop(x,a,b,34,26,0,false,i+4));
   if(k==='bun')many(3,(a,b)=>{Ep(x,a,b+4,34,25,0,'rgba(0,0,0,.3)');Ep(x,a,b,34,25,0,'#b8661f');x.save();x.beginPath();x.ellipse(a,b,29,21,0,0,TAU);x.fillStyle=rg(x,a,b,2,30,[[0,'#fbe8c2'],[1,'#e9c58a']]);x.fill();x.clip();tex(x,'grain',[a-30,b-22,60,44],.22,'multiply');x.restore()});
@@ -155,7 +164,7 @@ function burgerOrder(lv,seed){const L=BLV[lv],r=rng(seed);const nt=L.tops[0]+Mat
   const b=['bun',...mid,...all,'top'];return{burger:b,fries:r()<L.fries,drink:r()<L.drink?Math.floor(r()*3):-1}}
 GAMES.burger={name:'מסעדת ההמבורגרים',sub:'מכינים לכל לקוח בדיוק את מה שכתוב בהזמנה',edge:'#e67e22',W:1600,H:1000,
   levels:['המבורגר ראשון','תוספות','רטבים וצ׳יפס','כפול עם שתייה','שעת עומס'],
-  cover(x,lv){x.save();x.translate(-130,-150);x.scale(.62,.62);burgerStatic(x);const p=makePerson(lv<0?7:lv*11+3);x.save();x.translate(1040,470);drawPerson(x,p,1);x.restore();burgerFront(x);
+  cover(x,lv){x.save();x.translate(-130,-150);x.scale(.62,.62);burgerStatic(x);const p=makePerson(lv<0?7:lv*11+3);x.save();x.translate(1040,470);drawPersonAny(x,p,1);x.restore();burgerFront(x);
     drawStack(x,lv<0?['bun','patty','cheese','bacon','lettuce','tomato','top']:burgerOrder(Math.max(0,lv),lv*5+1).burger,740,738,380);x.restore()},
   start(S,lv){Object.assign(S,{lv,L:BLV[lv],served:0,N:BLV[lv].n,spawned:0,cust:[],stack:[],dys:[],grill:SPOTS.map(()=>null),fry:{st:'idle',t:0},cup:null,fly:[],coins:store.get('hero-coins',0),msg:null,shake:{},smoke:[],seed:Math.floor(Math.random()*1e6),endT:0,idle:0,wrong:0});
     for(let i=0;i<Math.min(3,S.N);i++)this.spawn(S,i*1.2);this.prog(S)},
@@ -206,14 +215,14 @@ GAMES.burger={name:'מסעדת ההמבורגרים',sub:'מכינים לכל ל
     // ----- draw -----
     layerDraw(x,'bg',burgerStatic);
     for(let i=S.cust.length-1;i>=0;i--){const c=S.cust[i];const s=c.st==='leave'?QPOS[0].s:QPOS[Math.min(i,3)].s;const bob=c.walking||c.st==='leave'?Math.abs(Math.sin(t*9+c.id))*-8:Math.sin(t*1.6+c.id)*2;
-      const md=c.mood<0?0:c.mood;const spr=sprite(`p${c.id}-${md}-${c.blinkT<0?1:0}`,280,420,px=>{px.translate(140,410);drawPerson(px,c.p,md,c.blinkT<0)});
+      const md=c.mood<0?0:c.mood;const spr=(typeof B3D!=='undefined'&&B3D&&!B3D.fail()&&B3D.personImg(c.p,md,c.blinkT<0,280*P.sc))||sprite(`p${c.id}-${md}-${c.blinkT<0?1:0}`,280,420,px=>{px.translate(140,410);drawPerson(px,c.p,md,c.blinkT<0)});
       const waist=470-(1-s)*90;x.save();x.translate(c.x,waist+bob);x.scale(s,s);if(c.mood<0){x.rotate(Math.sin(t*20)*.02)}x.drawImage(spr,-140,-410,280,420);x.restore();
       if(c.mood<0){textOut(x,'?!',c.x+70,waist-380*s,46,'#e74c3c','#fff')}}
     layerDraw(x,'front',burgerFront);
     S.cust.forEach(c=>{if(c.st==='leave'||c.st==='walk')return;const y=BR.counterY+12;if(Array.isArray(c.got.burger)){Ep(x,c.x-120,y,78,11,0,'rgba(0,0,0,.25)');drawStack(x,c.got.burger,c.x-120,y,150)}if(c.got.fries===true)cartonDraw(x,c.x+70,y,.8);if(c.got.drink===true)cupDraw(x,c.x+150,y,.62,c.order.drink)});
     // grill
     S.grill.forEach((g,i)=>{if(!g)return;const[sx,sy]=SPOTS[i];let sy2=1,hop=0;if(g.cook>.5&&g.cook<.62){const f=(g.cook-.5)/.12;sy2=Math.abs(Math.cos(f*Math.PI))||.05;hop=-Math.sin(f*Math.PI)*46}
-      pattyTop(x,sx,sy+hop,72,48*sy2,g.cook,g.cook>.56,g.seed);if(g.cook>=1&&g.cook<1.7){glowCircle(x,sx,sy,80,56,t)}
+      if(!grill3D(x,sx,sy+hop,sy2,g.cook,g.seed))pattyTop(x,sx,sy+hop,72,48*sy2,g.cook,g.cook>.56,g.seed);if(g.cook>=1&&g.cook<1.7){glowCircle(x,sx,sy,80,56,t)}
       if(g.cook>=1.35){const a=.5+.5*Math.sin(t*10);x.save();x.beginPath();x.ellipse(sx,sy,82,58,0,0,TAU);x.strokeStyle=`rgba(231,76,60,${a})`;x.lineWidth=5;x.stroke();x.restore()}
       if(Math.random()<dt*(g.cook>1.4?22:9))S.smoke.push({x:sx+(Math.random()-.5)*70,y:sy-10,vx:(Math.random()-.5)*14,vy:-50-Math.random()*30,life:1.8,r:12,dark:g.cook>1.4})});
     S.smoke.forEach(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*20});S.smoke=S.smoke.filter(p=>p.life>0);S.smoke.forEach(p=>Cp(x,p.x,p.y,p.r,p.dark?`rgba(50,45,45,${.3*p.life/1.8})`:`rgba(245,245,245,${.2*p.life/1.8})`));
